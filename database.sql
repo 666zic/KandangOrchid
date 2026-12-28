@@ -46,3 +46,11 @@ insert into produk(n,k,h,s,d) values
 ('Dendrobium','Tanaman',55000,20,'Cocok untuk pemula'),
 ('Pupuk Anggrek','Obat Tanaman',28000,20,'Nutrisi daun dan bunga'),
 ('Fungisida 100 ml','Obat Tanaman',32000,20,'Untuk busuk akar dan bercak daun');
+insert into admin values ('330e0c21-116c-4e7d-97e4-ba3e31633032');
+INSERT INTO public.admin (id)
+VALUES ('330e0c21-116c-4e7d-97e4-ba3e31633032');
+INSERT INTO public.admin (uid)
+SELECT id
+FROM auth.users
+WHERE email = 'orchid666@gmail.com'
+ON CONFLICT (uid) DO NOTHING;
