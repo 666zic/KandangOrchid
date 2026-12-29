@@ -88,6 +88,7 @@ footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 <section id="checkout"><h2>Checkout</h2><div class="cols">
 <div class="box"><h3>Keranjang</h3><div id="cart"></div></div>
 <div class="box"><input id="cn" placeholder="Nama lengkap (minimal 2 kata)" aria-label="Nama lengkap" autocomplete="name"><input id="ch" type="tel" inputmode="numeric" placeholder="Nomor WhatsApp aktif (08xx / 628xx)" aria-label="Nomor WhatsApp" autocomplete="tel"><input id="ce" type="email" placeholder="Email aktif (untuk bukti pembayaran)" aria-label="Email" autocomplete="email"><textarea id="ca" rows="3" placeholder="Alamat lengkap: jalan, no. rumah, RT/RW, kelurahan, kecamatan, kota, kode pos" aria-label="Alamat pengiriman" autocomplete="street-address"></textarea>
+<input id="tq" placeholder="Cek ongkir: ketik kecamatan atau kode pos" aria-label="Cari tujuan pengiriman" autocomplete="off"><select id="tj" aria-label="Tujuan pengiriman" hidden></select><select id="ok" aria-label="Kurir" hidden></select>
 <input id="cpp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Jangan diisi">
 <div id="ts"></div>
 <button class="alt" id="kirimOtp" type="button">Verifikasi nomor WhatsApp</button>
@@ -112,7 +113,7 @@ footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 <h2>Produk</h2><div class="cols">
 <div class="box"><div class="drop" id="dnew" tabindex="0">Tarik foto ke sini untuk produk baru, atau klik untuk memilih</div><small>Tarik kartu produk ke formulir untuk mengedit, ke kartu lain untuk mengubah urutan. Tarik foto ke kartu untuk menambah fotonya.</small></div>
 <div class="box" id="editor"><h3 id="etitle">Produk baru</h3><div id="eprev" class="fotos"></div><small>Maksimal 5 foto. Klik foto untuk menjadikannya utama, lalu tekan Simpan produk.</small>
-<input id="en" placeholder="Nama produk" aria-label="Nama produk"><select id="ek" aria-label="Kategori"><option>Tanaman</option><option>Obat Tanaman</option></select><input id="eh" type="number" min="0" placeholder="Harga (Rp)" aria-label="Harga"><input id="es" type="number" min="0" placeholder="Stok" aria-label="Stok"><input id="ed" placeholder="Deskripsi singkat" aria-label="Deskripsi">
+<input id="en" placeholder="Nama produk" aria-label="Nama produk"><select id="ek" aria-label="Kategori"><option>Tanaman</option><option>Obat Tanaman</option></select><input id="eh" type="number" min="0" placeholder="Harga (Rp)" aria-label="Harga"><input id="es" type="number" min="0" placeholder="Stok" aria-label="Stok"><input id="eb" type="number" min="1" placeholder="Berat (gram)" aria-label="Berat dalam gram"><input id="ed" placeholder="Deskripsi singkat" aria-label="Deskripsi">
 <div class="row"><button id="simpan">Simpan produk</button><button class="alt" id="batal">Kosongkan</button><button class="alt" id="hapus" hidden>Hapus</button></div></div>
 </div><div class="grid" id="alist" style="margin-top:16px"></div>
 <h2>Pengaturan toko dan pembayaran</h2><div class="cols"><div class="box" id="set"></div></div>
@@ -125,10 +126,19 @@ footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
-// API Supabase
+// Supabase
 const SUPABASE_URL='https://oeobpagrdmpchqnmiflp.supabase.co',SUPABASE_KEY='sb_publishable_3JSRixsfw4QDmFQvVWyh6Q_qNMOlGO_';
-// Site Key Cloudflare Turnstile
+//Site Key Cloudflare Turnstile
 const TURNSTILE_SITE_KEY='';
+const PIXEL_ID='1231936624322468'; // ID Meta Pixel
+// nomor pesanan dipindah dari URL sebelum pixel aktif, agar tidak terkirim ke Meta
+const dariMidtrans=new URLSearchParams(location.search).get('order_id');
+if(dariMidtrans){sessionStorage.setItem('inv',dariMidtrans);history.replaceState(0,'',location.pathname+location.hash)}
+if(PIXEL_ID){const f=window.fbq=function(){f.callMethod?f.callMethod(...arguments):f.queue.push(arguments)};window._fbq=f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
+const s=document.createElement('script');s.async=true;s.src='https://connect.facebook.net/en_US/fbevents.js';document.head.append(s);
+fbq('set','autoConfig',false,PIXEL_ID);fbq('init',PIXEL_ID);fbq('track','PageView')}
+const px=(ev,a,nilai,id)=>window.fbq&&fbq('track',ev,{content_ids:a.map(x=>String(x.id)),content_type:'product',value:nilai,currency:'IDR'},id?{eventID:id}:undefined);
+let ong=null,opsi=[],tmQ,tmU,sq=0,sudahIC=false;
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
@@ -159,15 +169,26 @@ $('#list').innerHTML=db.p.filter(p=>p.n.toLowerCase().includes(q)&&(!k||p.k===k)
 const isi=()=>Object.entries(cart).map(([id,q])=>{const p=cari(id);return p&&{id:p.id,n:p.n,h:p.h,q}}).filter(Boolean);
 const total=a=>a.reduce((t,x)=>t+x.h*x.q,0);
 function keranjang(){const a=isi();$('#jml').textContent=a.reduce((t,x)=>t+x.q,0);
-$('#cart').innerHTML=a.length?a.map(x=>`<div class="row line"><span>${esc(x.n)}<br><small>${rp(x.h)}</small></span><button class="alt" data-q="${x.id}" data-d="-1" aria-label="Kurangi">−</button>${x.q}<button class="alt" data-q="${x.id}" data-d="1" aria-label="Tambah">+</button></div>`).join('')+`<div class="row"><span>Total</span><b>${rp(total(a))}</b></div><small>Belum termasuk ongkir.</small>`:'<p>Keranjang kosong. Pilih produk dari katalog.</p>'}
-function ubah(id,d){const p=cari(id),n=Math.min(p.s,(cart[id]||0)+d);if(n>0)cart[id]=n;else delete cart[id];keranjang();katalog()}
+$('#cart').innerHTML=a.length?a.map(x=>`<div class="row line"><span>${esc(x.n)}<br><small>${rp(x.h)}</small></span><button class="alt" data-q="${x.id}" data-d="-1" aria-label="Kurangi">−</button>${x.q}<button class="alt" data-q="${x.id}" data-d="1" aria-label="Tambah">+</button></div>`).join('')+`<div class="row"><span>Subtotal</span><b>${rp(total(a))}</b></div>${ong?`<div class="row"><span>Ongkir ${esc(ong.kode.toUpperCase()+' '+ong.layanan)}</span><b>${rp(ong.biaya)}</b></div><div class="row"><span>Total bayar</span><b>${rp(total(a)+ong.biaya)}</b></div>`:'<small>Ongkir dihitung setelah tujuan dan kurir dipilih.</small>'}`:'<p>Keranjang kosong. Pilih produk dari katalog.</p>'}
+function ubah(id,d){const p=cari(id),n=Math.min(p.s,(cart[id]||0)+d);if(n>0)cart[id]=n;else delete cart[id];if(d>0&&p)px('AddToCart',[p],p.h);resetOngkir();clearTimeout(tmU);tmU=setTimeout(hitungOngkir,700);katalog()}
+function resetOngkir(){sq++;ong=null;opsi=[];$('#ok').hidden=true;keranjang()}
+async function hitungOngkir(){resetOngkir();const tujuan=+$('#tj').value,id=sq;if(!tujuan||!isi().length)return;
+  try{const d=await panggil({aksi:'ongkir',tujuan,cart});if(id!==sq)return;opsi=d.opsi;
+    $('#ok').innerHTML='<option value="">Pilih kurir</option>'+opsi.map((o,k)=>`<option value="${k}">${esc(o.kode.toUpperCase()+' '+o.layanan)} · ${rp(o.biaya)}${o.etd?' · '+esc(o.etd):''}</option>`).join('');
+    $('#ok').hidden=false;if(!opsi.length)toast('Kurir belum tersedia untuk tujuan ini')}catch(e){toast(e.message)}}
+$('#tq').oninput=()=>{clearTimeout(tmQ);$('#tj').hidden=true;$('#tj').value='';resetOngkir();const q=$('#tq').value.trim();if(q.length<4)return;
+  tmQ=setTimeout(async()=>{try{const {data}=await panggil({aksi:'cari-tujuan',q});if(q!==$('#tq').value.trim())return;
+    $('#tj').innerHTML='<option value="">Pilih tujuan</option>'+data.map(x=>`<option value="${x.id}">${esc(x.label)}</option>`).join('');$('#tj').hidden=false;if(!data.length)toast('Tujuan tidak ditemukan')}catch(e){toast(e.message)}},700)};
+$('#tj').onchange=hitungOngkir;
+$('#ok').onchange=()=>{ong=opsi[$('#ok').value]||null;keranjang();if(ong&&!sudahIC){sudahIC=true;px('InitiateCheckout',isi(),total(isi())+ong.biaya)}};
 
 
 const STATUS={lunas:['✓','Pembayaran lunas','Terima kasih, pesanan Anda segera diproses.'],menunggu:['⏳','Menunggu pembayaran','Sudah membayar? Tekan Cek status.'],batal:['✕','Pesanan batal','Pembayaran dibatalkan atau kedaluwarsa. Silakan pesan ulang.']};
 function invoice(o,periksa){const s=db.s,msg=`Halo, saya ingin konfirmasi pesanan ${o.no} a.n. ${o.nama}, total ${rp(o.total)}.`;
 const [ikon,judul,ket]=periksa?['⏳','Memeriksa pembayaran...','Mohon tunggu sebentar.']:STATUS[o.status]||STATUS.menunggu;
-$('#inv').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Status pesanan dan invoice"><div class="st ${esc(o.status)}" role="status"><b>${ikon} ${judul}</b><small>${ket}</small></div><h3>Invoice ${esc(s.toko)}</h3><p style="overflow-wrap:anywhere">${o.no}<br><small>${new Date(o.t).toLocaleString('id-ID')}</small></p><p>${esc(o.nama)}, ${esc(o.hp)}${o.email?'<br>'+esc(o.email):''}<br>${esc(o.alamat)}</p>${o.items.map(x=>`<div class="row line"><span>${esc(x.n)} × ${x.q}</span>${rp(x.h*x.q)}</div>`).join('')}<div class="row"><span><b>Total</b></span><b>${rp(o.total)}</b></div><p><small>Belum termasuk ongkir.</small></p><div class="row np">${o.status==='menunggu'?`${o.url?`<a class="btn" href="${esc(o.url)}">Bayar sekarang</a>`:''}<button class="alt" data-cek="${o.no}">Cek status</button>`:''}<button class="alt" data-print>Cetak / simpan PDF</button>${s.wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(s.wa)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:''}<button class="alt" data-close>Tutup</button></div></div>`;
-$('#inv').hidden=false}
+$('#inv').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Status pesanan dan invoice"><div class="st ${esc(o.status)}" role="status"><b>${ikon} ${judul}</b><small>${ket}</small></div><h3>Invoice ${esc(s.toko)}</h3><p style="overflow-wrap:anywhere">${o.no}<br><small>${new Date(o.t).toLocaleString('id-ID')}</small></p><p>${esc(o.nama)}, ${esc(o.hp)}${o.email?'<br>'+esc(o.email):''}<br>${esc(o.alamat)}</p>${o.items.map(x=>`<div class="row line"><span>${esc(x.n)} × ${x.q}</span>${rp(x.h*x.q)}</div>`).join('')}<div class="row"><span><b>Total</b></span><b>${rp(o.total)}</b></div>${o.items.some(x=>x.id===0)?'':'<p><small>Belum termasuk ongkir.</small></p>'}<div class="row np">${o.status==='menunggu'?`${o.url?`<a class="btn" href="${esc(o.url)}">Bayar sekarang</a>`:''}<button class="alt" data-cek="${o.no}">Cek status</button>`:''}<button class="alt" data-print>Cetak / simpan PDF</button>${s.wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(s.wa)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:''}<button class="alt" data-close>Tutup</button></div></div>`;
+$('#inv').hidden=false;
+if(o.status==='lunas'&&window.fbq&&localStorage.getItem('px_'+o.no)==='1'){px('Purchase',o.items.filter(x=>x.id),o.total,o.no);localStorage.setItem('px_'+o.no,'0')}}
 const ambil=async no=>cek(await sb.rpc('invoice',{p_no:no}))[0];
 async function lihat(no){const o=await ambil(no);o?invoice(o):toast('Invoice tidak ditemukan')}
 // Setelah kembali dari Midtrans: tampilkan popup lalu cek status otomatis (maks. 8 kali)
@@ -273,13 +294,15 @@ $('#pesan').onclick=async()=>{
   const err=$('#err');err.textContent='';
   const cek=validasiForm();if(cek){err.textContent=cek;return}
   const nama=$('#cn').value.trim(),hp=normHp($('#ch').value),email=$('#ce').value.trim().toLowerCase(),alamat=$('#ca').value.trim(),b=$('#pesan');
+  if(!ong){err.textContent='Pilih tujuan dan kurir pengiriman dulu.';return}
   if(verifHp!==hp){err.textContent='Verifikasi nomor WhatsApp dulu sebelum membuat pesanan.';return}
   b.disabled=true;
   try{
-    const data=await panggil({nama,hp,email,alamat,cart,situs:$('#cpp').value});
+    const data=await panggil({nama,hp,email,alamat,cart,situs:$('#cpp').value,tujuan:+$('#tj').value,kurir:ong.kode,layanan:ong.layanan});
     if(data.ulang)toast('Masih ada pesanan yang belum dibayar. Silakan lanjutkan pembayaran.');
-    cart={};$('#otp').value='';resetVerif();resetTurnstile();
-    history.replaceState(0,'','?order_id='+data.no);await muat();lihat(data.no);
+    if(!data.ulang)localStorage.setItem('px_'+data.no,'1');
+    cart={};$('#tq').value='';$('#tj').hidden=true;$('#tj').value='';resetOngkir();$('#otp').value='';resetVerif();resetTurnstile();
+    sessionStorage.setItem('inv',data.no);await muat();lihat(data.no);
   }catch(e){
     err.textContent=e.message||'Pesanan gagal dibuat. Periksa stok lalu coba lagi.';b.disabled=false;
     if(/verifikasi/i.test(err.textContent))resetVerif();
@@ -298,8 +321,8 @@ async function cekStatus(no,tombol){
   finally{if(tombol){tombol.disabled=false;tombol.textContent=teks}}
 }
 async function muatPesanan(){if(!adm)return;db.o=cek(await sb.from('pesanan').select().order('t',{ascending:false})).map(o=>({...o,ok:o.status==='lunas'}));admin()}
-function admin(){const L=db.o.filter(o=>o.ok),sum=a=>a.reduce((t,o)=>t+total(o.items),0),n={};
-L.forEach(o=>o.items.forEach(x=>n[x.n]=(n[x.n]||0)+x.q));
+function admin(){const L=db.o.filter(o=>o.ok),sum=a=>a.reduce((t,o)=>t+total(o.items.filter(x=>x.id!==0)),0),n={};
+L.forEach(o=>o.items.filter(x=>x.id!==0).forEach(x=>n[x.n]=(n[x.n]||0)+x.q));
 $('#stats').innerHTML=[['Pendapatan lunas',rp(sum(L))],['Pesanan lunas',L.length],['Produk terjual',Object.values(n).reduce((a,b)=>a+b,0)],['Menunggu bayar',db.o.length-L.length]].map(x=>`<div class="box stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
 const h=[6,5,4,3,2,1,0].map(i=>{const d=new Date();d.setDate(d.getDate()-i);return[d.getDate()+'/'+(d.getMonth()+1),sum(L.filter(o=>new Date(o.t).toDateString()===d.toDateString()))]}),mx=Math.max(1,...h.map(x=>x[1]));
 $('#chart').innerHTML=h.map(x=>`<div title="${rp(x[1])}"><i style="height:${x[1]/mx*85}%"></i>${x[0]}</div>`).join('');
@@ -318,7 +341,7 @@ function zone(el,cb){el.ondragover=e=>{e.preventDefault();el.classList.add('over
 el.ondrop=e=>{e.preventDefault();el.classList.remove('over');cb([...e.dataTransfer.files],e.dataTransfer.getData('text/plain'))}}
 function pilih(el,cb){zone(el,f=>f.length&&cb(f));el.onclick=()=>ambilFile(cb);el.onkeydown=e=>e.key==='Enter'&&el.click()}
 function form(id){const p=cari(id)||{};edit=p.id||null;fotos=fotoList(p.i);yakin=false;
-$('#etitle').textContent=edit?'Edit produk':'Produk baru';$('#en').value=p.n||'';$('#ek').value=p.k||'Tanaman';$('#eh').value=p.h??'';$('#es').value=p.s??'';$('#ed').value=p.d||'';
+$('#etitle').textContent=edit?'Edit produk':'Produk baru';$('#en').value=p.n||'';$('#ek').value=p.k||'Tanaman';$('#eh').value=p.h??'';$('#es').value=p.s??'';$('#ed').value=p.d||'';$('#eb').value=p.berat??1000;
 prevFoto();$('#hapus').hidden=!edit;$('#hapus').textContent='Hapus'}
 const setFoto=async f=>{const t=fotos;t.push(...await bacaFoto(f,MAKS-t.length));if(t===fotos)prevFoto()};
 pilih($('#dnew'),f=>{form();setFoto(f);$('#en').focus()});
@@ -327,7 +350,7 @@ zone($('#editor'),(f,id)=>f.length?setFoto(f):form(id));
 $('#batal').onclick=()=>form();
 $('#simpan').onclick=async()=>{const n=$('#en').value.trim(),h=+$('#eh').value,s=Math.floor(+$('#es').value);
 if(!n||!(h>0)||!(s>=0))return toast('Isi nama, harga, dan stok dengan benar');
-const d={n,h:Math.round(h),s,k:$('#ek').value,d:$('#ed').value.trim(),i:fotos.join('\n')};
+const d={n,h:Math.round(h),s,k:$('#ek').value,d:$('#ed').value.trim(),i:fotos.join('\n'),berat:Math.round(+$('#eb').value)||1000};
 await tulis(edit?sb.from('produk').update(d).eq('id',edit):sb.from('produk').insert({...d,urut:db.p.length}),'Produk disimpan');form()};
 $('#hapus').onclick=async()=>{if(!yakin){yakin=true;$('#hapus').textContent='Klik lagi untuk menghapus';return}
 delete cart[edit];await tulis(sb.from('produk').delete().eq('id',edit),'Produk dihapus');form()};
@@ -349,15 +372,15 @@ if(d.hf!==undefined){fotos.splice(+d.hf,1);prevFoto()}
 if(d.uf!==undefined){fotos.unshift(...fotos.splice(+d.uf,1));prevFoto()}
 if(d.q)ubah(d.q,+d.d);
 if(d.print!==undefined)print();
-if(d.close!==undefined){sesi++;$('#inv').hidden=true;history.replaceState(0,'',location.pathname+location.hash)}
+if(d.close!==undefined){sesi++;$('#inv').hidden=true;sessionStorage.removeItem('inv')}
 if(d.inv)invoice(db.o[d.inv]);if(d.cek)cekStatus(d.cek,b);
 if(d.edit){form(d.edit);$('#editor').scrollIntoView({block:'center'})}};
 setInterval(()=>{if(adm&&!document.hidden&&!$('#panel').hidden)muatPesanan().catch(()=>{})},10000);
 function route(){const a=location.hash==='#admin';all('.sisi a').forEach((x,i)=>x.setAttribute('aria-current',!!i===a?'page':'false'));$('#toko').hidden=a;$('#admin').hidden=!a;if(a)scrollTo(0,0);else{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
 addEventListener('hashchange',route);render();form();route();
-const no=new URLSearchParams(location.search).get('order_id');
+const no=sessionStorage.getItem('inv');
 muat().then(()=>no&&pantau(no));
-addEventListener('pageshow',e=>{const n=new URLSearchParams(location.search).get('order_id');if(e.persisted&&n)pantau(n)});
+addEventListener('pageshow',e=>{const n=sessionStorage.getItem('inv');if(e.persisted&&n)pantau(n)});
 sb.auth.getSession().then(r=>r.data.session&&buka());
 </script>
 </body>
