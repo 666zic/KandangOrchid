@@ -125,9 +125,9 @@ footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
-// GANTI dua nilai ini dengan milik project Supabase Anda
+// API Supabase
 const SUPABASE_URL='https://oeobpagrdmpchqnmiflp.supabase.co',SUPABASE_KEY='sb_publishable_3JSRixsfw4QDmFQvVWyh6Q_qNMOlGO_';
-// Opsional: isi Site Key Cloudflare Turnstile (dan TURNSTILE_SECRET_KEY di Secrets Supabase)
+// Site Key Cloudflare Turnstile
 const TURNSTILE_SITE_KEY='';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
