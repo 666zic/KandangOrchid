@@ -60,8 +60,15 @@ input[type=radio]{width:auto;margin-right:6px;accent-color:var(--leaf)}
 #inv{position:fixed;inset:0;z-index:20;overflow:auto;background:rgba(10,30,12,.5);backdrop-filter:blur(6px);padding:calc(env(safe-area-inset-top,0px) + 20px) 12px 24px}
 #inv .box{max-width:520px;margin:auto;background:#fff;animation:naik .4s cubic-bezier(.2,.8,.2,1)}
 #inv img{max-width:240px;width:100%;display:block;margin:8px auto}
+.st{border-radius:18px;padding:14px 16px;margin-bottom:16px;text-align:center}.st b{display:block;font-size:1.2rem}.st small{color:inherit}
+.st.lunas{background:#e8f5e9;color:#1b5e20}.st.menunggu{background:#fff4d6;color:#6b4700}.st.batal{background:#fde8e4;color:var(--bad)}
+.pic.geser{display:block;position:relative}.rel{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.rel img{flex:0 0 100%;min-width:0;scroll-snap-align:start}.geser img,.tag:hover .geser img{transform:none}
+.tag .geser button{position:absolute;top:calc(50% - 15px);width:30px;height:30px;margin:0;padding:0;background:rgba(255,255,255,.9);color:var(--leaf);font-size:1.2rem;line-height:1;transform:none}.tag .geser button[data-sl="-1"]{left:6px}.tag .geser button[data-sl="1"]{right:6px}
+.titik{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}.titik i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.65);box-shadow:0 0 3px #0008}.titik i.on{width:16px;background:#fff}
+.fotos{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.fotos>*{width:76px;height:76px}.thumb{position:relative}.thumb button{width:100%;height:100%;padding:0;border-radius:14px;overflow:hidden;background:#fff}.thumb img{display:block;width:100%;height:100%;object-fit:cover}.thumb .x{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:99px;background:var(--bad)}.thumb small{position:absolute;left:4px;bottom:4px;padding:0 6px;border-radius:99px;background:#fff;font-size:.65rem}.fotos .tambah{padding:0;border-radius:14px;background:#fff;color:var(--leaf);border:2px dashed var(--leaf2)}
+.sisi{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:22px;background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--shadow)}.sisi a{display:grid;justify-items:center;width:54px;padding:8px 0;border-radius:17px;text-decoration:none;font-size:.68rem}.sisi a[aria-current=page]{background:var(--leaf);color:#fff}.sisi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 #toast{position:fixed;bottom:0;left:0;right:0;width:max-content;max-width:90%;margin:0 auto 18px;padding:12px 20px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-radius:24px;background:var(--ink);color:#fff;z-index:30;animation:naik .3s}
-footer{padding-top:56px;padding-bottom:32px;text-align:center}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
+footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 @keyframes naik{from{opacity:0;translate:0 24px}}
 @supports (animation-timeline:view()){#list>*{animation:naik linear both;animation-timeline:view();animation-range:entry 0% entry 40%}}
 @media(max-width:860px){.hero::after{opacity:.45}}
@@ -103,8 +110,8 @@ footer{padding-top:56px;padding-bottom:32px;text-align:center}.err{color:var(--b
 <div class="cols" style="margin-top:16px"><div class="box"><h3>Penjualan 7 hari</h3><div class="chart" id="chart"></div></div><div class="box"><h3>Produk terlaris</h3><div id="top"></div></div></div>
 <h2>Pesanan</h2><div class="box scroll" id="orders"></div>
 <h2>Produk</h2><div class="cols">
-<div class="box"><div class="drop" id="dnew" tabindex="0">Tarik foto ke sini untuk produk baru, atau klik untuk memilih</div><small>Tarik kartu produk ke formulir untuk mengedit, ke kartu lain untuk mengubah urutan. Tarik foto ke kartu untuk mengganti fotonya.</small></div>
-<div class="box" id="editor"><h3 id="etitle">Produk baru</h3><div class="pic" id="eprev" style="width:90px;font-size:2.5rem;margin:8px 0"></div>
+<div class="box"><div class="drop" id="dnew" tabindex="0">Tarik foto ke sini untuk produk baru, atau klik untuk memilih</div><small>Tarik kartu produk ke formulir untuk mengedit, ke kartu lain untuk mengubah urutan. Tarik foto ke kartu untuk menambah fotonya.</small></div>
+<div class="box" id="editor"><h3 id="etitle">Produk baru</h3><div id="eprev" class="fotos"></div><small>Maksimal 5 foto. Klik foto untuk menjadikannya utama, lalu tekan Simpan produk.</small>
 <input id="en" placeholder="Nama produk" aria-label="Nama produk"><select id="ek" aria-label="Kategori"><option>Tanaman</option><option>Obat Tanaman</option></select><input id="eh" type="number" min="0" placeholder="Harga (Rp)" aria-label="Harga"><input id="es" type="number" min="0" placeholder="Stok" aria-label="Stok"><input id="ed" placeholder="Deskripsi singkat" aria-label="Deskripsi">
 <div class="row"><button id="simpan">Simpan produk</button><button class="alt" id="batal">Kosongkan</button><button class="alt" id="hapus" hidden>Hapus</button></div></div>
 </div><div class="grid" id="alist" style="margin-top:16px"></div>
@@ -112,7 +119,8 @@ footer{padding-top:56px;padding-bottom:32px;text-align:center}.err{color:var(--b
 </div>
 </main>
 
-<footer class="w"><a href="#admin">Admin</a> &nbsp; <a href="#">Toko</a></footer>
+<footer></footer>
+<div class="sisi np"><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Toko</a><a href="#admin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 018 0v4"/></svg>Admin</a></div>
 <div id="inv" hidden></div><div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -125,7 +133,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
 const rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let db={p:[],o:[],s:{toko:'KANDANG ORCHID',wa:''}},cart={},edit=null,foto='',tm,yakin=false,adm=false,verifHp='',tsToken='',tsWidget=null,cooldown=null;
+let db={p:[],o:[],s:{toko:'KANDANG ORCHID',wa:''}},cart={},edit=null,fotos=[],tm,yakin=false,adm=false,verifHp='',tsToken='',tsWidget=null,cooldown=null;
 const toast=t=>{$('#toast').textContent=t;$('#toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#toast').hidden=true,3000)};
 const cek=r=>{if(r.error){toast(r.error.message);throw r.error}return r.data};
 const render=()=>{all('.nama').forEach(e=>e.textContent=db.s.toko);katalog();keranjang();admin()};
@@ -136,7 +144,14 @@ if(adm)db.o=cek(await sb.from('pesanan').select().order('t',{ascending:false})).
 render()}
 async function tulis(q,pesan){cek(await q);await muat();toast(pesan)}
 const cari=id=>db.p.find(p=>p.id==id);
-const pic=p=>`<div class="pic">${p.i?`<img src="${p.i}" alt="${esc(p.n)}" draggable="false">`:p.e||'🌱'}</div>`;
+const MAKS=5,fotoList=i=>(i||'').split('\n').filter(Boolean);
+const pic=p=>{const f=fotoList(p.i),img=(u,k)=>`<img src="${esc(u)}" alt="${esc(p.n)}, foto ${k+1}" draggable="false">`;
+if(f.length<2)return `<div class="pic">${f.length?img(f[0],0):p.e||'🌱'}</div>`;
+return `<div class="pic geser"><div class="rel">${f.map(img).join('')}</div><button type="button" data-sl="-1" aria-label="Foto sebelumnya">‹</button><button type="button" data-sl="1" aria-label="Foto berikutnya">›</button><div class="titik">${f.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div></div>`};
+document.addEventListener('scroll',e=>{const r=e.target;if(!r.classList?.contains('rel'))return;const n=Math.round(r.scrollLeft/r.clientWidth);r.parentNode.querySelectorAll('.titik i').forEach((t,k)=>t.classList.toggle('on',k===n))},true);
+function prevFoto(){$('#eprev').innerHTML=fotos.map((u,k)=>`<div class="thumb"><button type="button" data-uf="${k}" aria-label="Jadikan foto ${k+1} utama"><img src="${esc(u)}" alt=""></button><button type="button" class="x" data-hf="${k}" aria-label="Hapus foto ${k+1}">×</button>${k?'':'<small>Utama</small>'}</div>`).join('')+(fotos.length<MAKS?'<button type="button" class="tambah" data-tf>+ Foto</button>':'')}
+async function bacaFoto(files,sisa){const g=files.filter(f=>f.type.startsWith('image/')),out=[];if(!g.length)toast('Pilih file gambar');else if(g.length>sisa)toast(`Maksimal ${MAKS} foto per produk`);for(const f of g.slice(0,Math.max(0,sisa))){const u=await new Promise(r=>baca(f,r));if(u)out.push(u)}return out}
+const ambilFile=cb=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.multiple=true;i.onchange=()=>i.files.length&&cb([...i.files]);i.click()};
 const card=(p,extra,attr='')=>`<article class="tag" ${attr}>${pic(p)}<h3>${esc(p.n)}</h3><small>${esc(p.d)}</small><span class="price">${rp(p.h)}</span><small>Stok ${p.s}</small>${extra}</article>`;
 
 function katalog(){const q=$('#cari').value.toLowerCase(),k=$('#kat').value;
@@ -148,10 +163,29 @@ $('#cart').innerHTML=a.length?a.map(x=>`<div class="row line"><span>${esc(x.n)}<
 function ubah(id,d){const p=cari(id),n=Math.min(p.s,(cart[id]||0)+d);if(n>0)cart[id]=n;else delete cart[id];keranjang();katalog()}
 
 
-function invoice(o){const s=db.s,msg=`Halo, saya ingin konfirmasi pesanan ${o.no} a.n. ${o.nama}, total ${rp(o.total)}.`;
-$('#inv').innerHTML=`<div class="box"><h3>Invoice ${esc(s.toko)}</h3><p style="overflow-wrap:anywhere">${o.no}<br><small>${new Date(o.t).toLocaleString('id-ID')}</small><br>Status: <b>${o.status}</b></p><p>${esc(o.nama)}, ${esc(o.hp)}<br>${esc(o.alamat)}</p>${o.items.map(x=>`<div class="row line"><span>${esc(x.n)} × ${x.q}</span>${rp(x.h*x.q)}</div>`).join('')}<div class="row"><span><b>Total</b></span><b>${rp(o.total)}</b></div><p><small>Belum termasuk ongkir.</small></p><div class="row np">${o.status==='menunggu'&&o.url?`<a class="btn" href="${esc(o.url)}">Bayar sekarang</a><button class="alt" data-cek="${o.no}">Cek status</button>`:''}${s.wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(s.wa)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:''}<button class="alt" data-close>Tutup</button></div></div>`;
+const STATUS={lunas:['✓','Pembayaran lunas','Terima kasih, pesanan Anda segera diproses.'],menunggu:['⏳','Menunggu pembayaran','Sudah membayar? Tekan Cek status.'],batal:['✕','Pesanan batal','Pembayaran dibatalkan atau kedaluwarsa. Silakan pesan ulang.']};
+function invoice(o,periksa){const s=db.s,msg=`Halo, saya ingin konfirmasi pesanan ${o.no} a.n. ${o.nama}, total ${rp(o.total)}.`;
+const [ikon,judul,ket]=periksa?['⏳','Memeriksa pembayaran...','Mohon tunggu sebentar.']:STATUS[o.status]||STATUS.menunggu;
+$('#inv').innerHTML=`<div class="box" role="dialog" aria-modal="true" aria-label="Status pesanan dan invoice"><div class="st ${esc(o.status)}" role="status"><b>${ikon} ${judul}</b><small>${ket}</small></div><h3>Invoice ${esc(s.toko)}</h3><p style="overflow-wrap:anywhere">${o.no}<br><small>${new Date(o.t).toLocaleString('id-ID')}</small></p><p>${esc(o.nama)}, ${esc(o.hp)}${o.email?'<br>'+esc(o.email):''}<br>${esc(o.alamat)}</p>${o.items.map(x=>`<div class="row line"><span>${esc(x.n)} × ${x.q}</span>${rp(x.h*x.q)}</div>`).join('')}<div class="row"><span><b>Total</b></span><b>${rp(o.total)}</b></div><p><small>Belum termasuk ongkir.</small></p><div class="row np">${o.status==='menunggu'?`${o.url?`<a class="btn" href="${esc(o.url)}">Bayar sekarang</a>`:''}<button class="alt" data-cek="${o.no}">Cek status</button>`:''}<button class="alt" data-print>Cetak / simpan PDF</button>${s.wa?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(s.wa)}?text=${encodeURIComponent(msg)}">WhatsApp</a>`:''}<button class="alt" data-close>Tutup</button></div></div>`;
 $('#inv').hidden=false}
-async function lihat(no){const o=cek(await sb.rpc('invoice',{p_no:no}))[0];o?invoice(o):toast('Invoice tidak ditemukan')}
+const ambil=async no=>cek(await sb.rpc('invoice',{p_no:no}))[0];
+async function lihat(no){const o=await ambil(no);o?invoice(o):toast('Invoice tidak ditemukan')}
+// Setelah kembali dari Midtrans: tampilkan popup lalu cek status otomatis (maks. 8 kali)
+let sesi=0;
+async function pantau(no){
+  const id=++sesi;let o=await ambil(no);
+  if(!o)return toast('Invoice tidak ditemukan');
+  if(o.status==='menunggu'){
+    invoice(o,true);
+    for(let i=0;i<8&&id===sesi;i++){
+      try{if((await panggil({aksi:'cek-status',no})).status!=='menunggu')break}catch{}
+      await new Promise(r=>setTimeout(r,3000));
+    }
+    o=await ambil(no);
+  }
+  if(id!==sesi)return;
+  invoice(o);if(o.status==='lunas')await muat();
+}
 // ===== Verifikasi pembeli =====
 const normHp=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d};
 const polaPalsu=d=>/^(\d)\1+$/.test(d)||/(012345|123456|234567|345678|456789|567890|987654|876543|765432|654321|543210)/.test(d)||/^(\d{1,4})\1+$/.test(d);
@@ -273,26 +307,27 @@ $('#top').innerHTML=Object.entries(n).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>`
 $('#orders').innerHTML=db.o.length?'<table><tr><th>Invoice</th><th>Pembeli</th><th>Total</th><th>Metode</th><th>Status</th></tr>'+db.o.map((o,i)=>`<tr><td><button class="alt" data-inv="${i}">${o.no.slice(0,11)}</button></td><td>${esc(o.nama)}<br><small><a href="https://wa.me/${esc(String(o.hp||'').replace(/\D/g,'').replace(/^0/,'62'))}" target="_blank" rel="noopener">${esc(o.hp)}</a>${o.email?' · '+esc(o.email):''}<br>${o.verifikasi?'✓ WhatsApp terverifikasi':'belum terverifikasi'}</small></td><td>${rp(total(o.items))}</td><td>${o.m||''}</td><td>${o.status}</td></tr>`).join('')+'</table>':'Belum ada pesanan.';
 $('#alist').innerHTML=db.p.map(p=>card(p,`<button class="alt" data-edit="${p.id}">Edit</button>`,`draggable="true" data-id="${p.id}"`)).join('');
 all('#alist article').forEach(el=>{el.ondragstart=e=>e.dataTransfer.setData('text/plain',el.dataset.id);
-zone(el,(f,id)=>{const p=cari(el.dataset.id);if(f)return baca(f,u=>{tulis(sb.from('produk').update({i:u}).eq('id',p.id),'Foto diganti')});
+zone(el,(f,id)=>{const p=cari(el.dataset.id);if(f.length){const lama=fotoList(p.i);return bacaFoto(f,MAKS-lama.length).then(u=>u.length&&tulis(sb.from('produk').update({i:[...lama,...u].join('\n')}).eq('id',p.id),'Foto ditambahkan'))}
+
 const a=db.p.findIndex(x=>x.id==id),b=db.p.indexOf(p);if(a<0)return;db.p.splice(b,0,...db.p.splice(a,1));Promise.all(db.p.map((x,n)=>sb.from('produk').update({urut:n}).eq('id',x.id))).then(muat)})});
 }
 function baca(f,cb,max=500){if(!f.type.startsWith('image/'))return toast('Pilih file gambar');const u=URL.createObjectURL(f),im=new Image;
 im.onload=()=>{const r=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*r;c.height=im.height*r;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',max>500?.92:.75))};
-im.onerror=()=>toast('Gambar tidak bisa dibaca');im.src=u}
+im.onerror=()=>{toast('Gambar tidak bisa dibaca');cb('')};im.src=u}
 function zone(el,cb){el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
-el.ondrop=e=>{e.preventDefault();el.classList.remove('over');cb(e.dataTransfer.files[0],e.dataTransfer.getData('text/plain'))}}
-function pilih(el,cb){zone(el,f=>f&&cb(f));el.onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>i.files[0]&&cb(i.files[0]);i.click()};el.onkeydown=e=>e.key==='Enter'&&el.click()}
-function form(id){const p=cari(id)||{};edit=p.id||null;foto=p.i||'';yakin=false;
+el.ondrop=e=>{e.preventDefault();el.classList.remove('over');cb([...e.dataTransfer.files],e.dataTransfer.getData('text/plain'))}}
+function pilih(el,cb){zone(el,f=>f.length&&cb(f));el.onclick=()=>ambilFile(cb);el.onkeydown=e=>e.key==='Enter'&&el.click()}
+function form(id){const p=cari(id)||{};edit=p.id||null;fotos=fotoList(p.i);yakin=false;
 $('#etitle').textContent=edit?'Edit produk':'Produk baru';$('#en').value=p.n||'';$('#ek').value=p.k||'Tanaman';$('#eh').value=p.h??'';$('#es').value=p.s??'';$('#ed').value=p.d||'';
-$('#eprev').innerHTML=foto?`<img src="${foto}" alt="">`:p.e||'🌱';$('#hapus').hidden=!edit;$('#hapus').textContent='Hapus'}
-const setFoto=f=>baca(f,u=>{foto=u;$('#eprev').innerHTML=`<img src="${u}" alt="">`});
+prevFoto();$('#hapus').hidden=!edit;$('#hapus').textContent='Hapus'}
+const setFoto=async f=>{const t=fotos;t.push(...await bacaFoto(f,MAKS-t.length));if(t===fotos)prevFoto()};
 pilih($('#dnew'),f=>{form();setFoto(f);$('#en').focus()});
-zone($('#editor'),(f,id)=>f?setFoto(f):form(id));
+zone($('#editor'),(f,id)=>f.length?setFoto(f):form(id));
 
 $('#batal').onclick=()=>form();
 $('#simpan').onclick=async()=>{const n=$('#en').value.trim(),h=+$('#eh').value,s=Math.floor(+$('#es').value);
 if(!n||!(h>0)||!(s>=0))return toast('Isi nama, harga, dan stok dengan benar');
-const d={n,h:Math.round(h),s,k:$('#ek').value,d:$('#ed').value.trim(),i:foto};
+const d={n,h:Math.round(h),s,k:$('#ek').value,d:$('#ed').value.trim(),i:fotos.join('\n')};
 await tulis(edit?sb.from('produk').update(d).eq('id',edit):sb.from('produk').insert({...d,urut:db.p.length}),'Produk disimpan');form()};
 $('#hapus').onclick=async()=>{if(!yakin){yakin=true;$('#hapus').textContent='Klik lagi untuk menghapus';return}
 delete cart[edit];await tulis(sb.from('produk').delete().eq('id',edit),'Produk dihapus');form()};
@@ -307,15 +342,22 @@ if(error)return toast('Gagal keluar, coba lagi');
 adm=false;db.o=[];render();form();$('#panel').hidden=true;$('#gate').hidden=false;$('#email').value='';toast('Anda sudah keluar')};
 $('#cari').oninput=$('#kat').onchange=katalog;
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-if(d.add)ubah(d.add,1);if(d.q)ubah(d.q,+d.d);
-if(d.close!==undefined){$('#inv').hidden=true;history.replaceState(0,'',location.pathname+location.hash)}
+if(d.add)ubah(d.add,1);
+if(d.sl){const r=b.parentNode.querySelector('.rel'),n=r.children.length,k=(Math.round(r.scrollLeft/r.clientWidth)+Number(d.sl)+n)%n;r.scrollTo({left:k*r.clientWidth,behavior:'smooth'})}
+if(d.tf!==undefined)ambilFile(setFoto);
+if(d.hf!==undefined){fotos.splice(+d.hf,1);prevFoto()}
+if(d.uf!==undefined){fotos.unshift(...fotos.splice(+d.uf,1));prevFoto()}
+if(d.q)ubah(d.q,+d.d);
+if(d.print!==undefined)print();
+if(d.close!==undefined){sesi++;$('#inv').hidden=true;history.replaceState(0,'',location.pathname+location.hash)}
 if(d.inv)invoice(db.o[d.inv]);if(d.cek)cekStatus(d.cek,b);
 if(d.edit){form(d.edit);$('#editor').scrollIntoView({block:'center'})}};
 setInterval(()=>{if(adm&&!document.hidden&&!$('#panel').hidden)muatPesanan().catch(()=>{})},10000);
-function route(){const a=location.hash==='#admin';$('#toko').hidden=a;$('#admin').hidden=!a;if(a)scrollTo(0,0);else{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
+function route(){const a=location.hash==='#admin';all('.sisi a').forEach((x,i)=>x.setAttribute('aria-current',!!i===a?'page':'false'));$('#toko').hidden=a;$('#admin').hidden=!a;if(a)scrollTo(0,0);else{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
 addEventListener('hashchange',route);render();form();route();
 const no=new URLSearchParams(location.search).get('order_id');
-muat().then(()=>no&&lihat(no));
+muat().then(()=>no&&pantau(no));
+addEventListener('pageshow',e=>{const n=new URLSearchParams(location.search).get('order_id');if(e.persisted&&n)pantau(n)});
 sb.auth.getSession().then(r=>r.data.session&&buka());
 </script>
 </body>
