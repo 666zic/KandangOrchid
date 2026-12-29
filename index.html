@@ -118,7 +118,7 @@ footer{padding-top:56px;padding-bottom:32px;text-align:center}.err{color:var(--b
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
 // GANTI dua nilai ini dengan milik project Supabase Anda
-const SUPABASE_URL='https://oeobpagrdmpchqnmiflp.supabase.co',SUPABASE_KEY='sb_publishable_3JSRixsfw4QDmFQvVWyh6Q_qNMOlGO_';
+const SUPABASE_URL='https://GANTI.supabase.co',SUPABASE_KEY='sb_publishable_GANTI';
 // Opsional: isi Site Key Cloudflare Turnstile (dan TURNSTILE_SECRET_KEY di Secrets Supabase)
 const TURNSTILE_SITE_KEY='';
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -162,7 +162,7 @@ const emailValid=e=>e.length<=100&&/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(e);
 
 async function panggil(body){
   const {data,error}=await sb.functions.invoke('bayar',{body});
-  if(error){let m='';try{const j=await error.context.json();m=j?.error||''}catch{}throw new Error(m||'Gagal menghubungi server. Periksa koneksi lalu coba lagi.')}
+  if(error){let m='';try{const j=await error.context.json();m=j?.error||j?.message||j?.msg||''}catch{}throw new Error(m||'Gagal menghubungi server. Periksa koneksi lalu coba lagi.')}
   if(data&&data.error)throw new Error(data.error);
   return data||{};
 }
@@ -252,6 +252,18 @@ $('#pesan').onclick=async()=>{
   }
 };
 siapkanTurnstile();
+async function cekStatus(no,tombol){
+  const teks=tombol?tombol.textContent:'';if(tombol){tombol.disabled=true;tombol.textContent='Memeriksa...'}
+  try{
+    const d=await panggil({aksi:'cek-status',no});
+    await lihat(no);if(adm)await muatPesanan();
+    if(d.status==='lunas')toast('Pembayaran lunas!');
+    else if(d.status==='batal')toast('Pembayaran dibatalkan atau kedaluwarsa.');
+    else toast('Pembayaran belum diterima.');
+  }catch(e){toast(e.message||'Gagal memeriksa status pembayaran')}
+  finally{if(tombol){tombol.disabled=false;tombol.textContent=teks}}
+}
+async function muatPesanan(){if(!adm)return;db.o=cek(await sb.from('pesanan').select().order('t',{ascending:false})).map(o=>({...o,ok:o.status==='lunas'}));admin()}
 function admin(){const L=db.o.filter(o=>o.ok),sum=a=>a.reduce((t,o)=>t+total(o.items),0),n={};
 L.forEach(o=>o.items.forEach(x=>n[x.n]=(n[x.n]||0)+x.q));
 $('#stats').innerHTML=[['Pendapatan lunas',rp(sum(L))],['Pesanan lunas',L.length],['Produk terjual',Object.values(n).reduce((a,b)=>a+b,0)],['Menunggu bayar',db.o.length-L.length]].map(x=>`<div class="box stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
@@ -297,8 +309,9 @@ $('#cari').oninput=$('#kat').onchange=katalog;
 document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.add)ubah(d.add,1);if(d.q)ubah(d.q,+d.d);
 if(d.close!==undefined){$('#inv').hidden=true;history.replaceState(0,'',location.pathname+location.hash)}
-if(d.inv)invoice(db.o[d.inv]);if(d.cek)lihat(d.cek);
+if(d.inv)invoice(db.o[d.inv]);if(d.cek)cekStatus(d.cek,b);
 if(d.edit){form(d.edit);$('#editor').scrollIntoView({block:'center'})}};
+setInterval(()=>{if(adm&&!document.hidden&&!$('#panel').hidden)muatPesanan().catch(()=>{})},10000);
 function route(){const a=location.hash==='#admin';$('#toko').hidden=a;$('#admin').hidden=!a;if(a)scrollTo(0,0);else{const t=location.hash&&document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}}
 addEventListener('hashchange',route);render();form();route();
 const no=new URLSearchParams(location.search).get('order_id');
