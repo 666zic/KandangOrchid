@@ -132,8 +132,8 @@ footer{height:160px}.err{color:var(--bad);min-height:1.5em;margin:4px 0}
 const SUPABASE_URL='https://oeobpagrdmpchqnmiflp.supabase.co',SUPABASE_KEY='sb_publishable_3JSRixsfw4QDmFQvVWyh6Q_qNMOlGO_';
 // Site Key Cloudflare Turnstile
 const TURNSTILE_SITE_KEY='';
-const PIXEL_ID=''; // isi dengan ID Meta Pixel Anda
-// nomor pesanan dipindah dari URL sebelum pixel aktif, agar tidak terkirim ke Meta
+const PIXEL_ID=''; // ID PIXEL
+// RETURN HOME
 const dariMidtrans=new URLSearchParams(location.search).get('order_id');
 if(dariMidtrans){sessionStorage.setItem('inv',dariMidtrans);history.replaceState(0,'',location.pathname+location.hash)}
 if(PIXEL_ID){const f=window.fbq=function(){f.callMethod?f.callMethod(...arguments):f.queue.push(arguments)};window._fbq=f.push=f;f.loaded=true;f.version='2.0';f.queue=[];
